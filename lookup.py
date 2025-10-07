@@ -15,7 +15,7 @@ class lookPath(threading.Thread):
         threading.Thread.__init__(self)
         # initialize module
         self.p = path
-        print "Location: %s" % path
+        print("Location: %s" % path)
     
     def run(self):
         self.items = self.__getitems(self.p)
@@ -47,22 +47,22 @@ class lookPath(threading.Thread):
         return fi.readlines()
 
 if __name__ == "__main__":
-    lp = lookPath('/home/koray/.gvfs/land on 10.1.1.10/newcomers')
+    lp = lookPath('./newcomers')
     lp.start()
     
     # lookup:
     
     import sys
     import time
-    print '\n'
-    while lp.isAlive():
+    print('\n')
+    while lp.is_alive():
         sys.stdout.write('\r')
         sys.stdout.flush()
         ttp = "Checking %d items.  (%s)" % (lp.founditems, lp.currentitem)
         sys.stdout.write(ttp)
         sys.stdout.flush()
         time.sleep(.3)
-    print '\nDone'
+    print('\nDone')
     # record
     
     import data
@@ -70,4 +70,4 @@ if __name__ == "__main__":
     for i in lp.items:
         added = d.addfile(i['name'], i['info'], i['modification'])
         if added == 0:
-            print "Added: %s" % i['name']
+            print("Added: %s" % i['name'])

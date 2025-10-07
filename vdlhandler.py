@@ -22,14 +22,14 @@ class maintainer:
     
     def __init__(self):
         # initialize routine:
-        import ConfigParser     # settings.ini
+        import configparser     # settings.ini
         # check config:
-        config = ConfigParser.ConfigParser()
+        config = configparser.ConfigParser()
         config.read(defset)
         if not "paths" in config.sections():
             config.add_section("paths")
         if not "newcomers" in config.options("paths"):
-            config.set('paths','newcomers','/home/koray/.gvfs/land on 10.1.1.10/newcomers')
+            config.set('paths','newcomers','./newcomers')
         if not "database" in config.options("paths"):
             config.set('paths','database','newcomers.db')
         if not "defaults" in config.options("paths"):
@@ -63,7 +63,7 @@ class maintainer:
                     else:
                         age = datetime.datetime.now() - i['age']
                         if age > datetime.timedelta(days=j['atage']):
-                            print "Moving %s to %s" % (i['filename'], j['moveto'])
+                            print("Moving %s to %s" % (i['filename'], j['moveto']))
                             self.checkTargetpath(j['moveto'])
                             src = os.path.join(self.scanpath, i['filename'])
                             trg = os.path.join(j['moveto'], i['filename'])
@@ -76,7 +76,7 @@ class maintainer:
 
     def checkTargetpath(self, tp):
         if os.path.exists(tp) == False:
-            print "path not exist:", tp
+            print("path not exist:", tp)
             os.makedirs(tp)
 
     def identify(self):
@@ -111,7 +111,7 @@ class maintainer:
         # scans folder, updates database
         self.o.start()
         lastcount = 0
-        while self.o.isAlive():
+        while self.o.is_alive():
             if output == 0:
                 pass
             if output == 1:
@@ -123,12 +123,12 @@ class maintainer:
                 time.sleep(.3)
             if output > 1:
                 if self.o.founditems > lastcount:
-                    print "Checking %s" % self.o.currentitem
+                    print("Checking %s" % self.o.currentitem)
                     lastcount = self.o.founditems
                     pass
         # Lookup Done:
         if output > 0:
-            print "\nDone."
+            print("\nDone.")
         lastcount = 0
         totaladded = 0
         # Adding to database:
@@ -141,18 +141,21 @@ class maintainer:
             if added == 0:
                 totaladded = totaladded + 1
             lastcount = lastcount + 1
-        print "\n%d New." % (totaladded - 1)
+        print("\n%d New." % (totaladded - 1))
         # Check lost files:
         allfiles = self.d.getItems()
         for i in allfiles:
-            #~ print "Checking:", i['filename']
+            #~ print("Checking:", i['filename'])
             if os.path.exists(os.path.join(self.scanpath, i['filename'])) == False:
-                print "Not found: ", i['filename']
+                print("Not found: ", i['filename'])
                 self.d.updateFilestat(i['id'], 20)
     
         
-if __name__ == "__main__":
+def main():
     x = maintainer()
     x.scan(1)
-    #print x.identify()
+    #print(x.identify())
     x.execute(x.identify())
+
+if __name__ == "__main__":
+    main()

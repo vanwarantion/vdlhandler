@@ -5,16 +5,17 @@
 
 
 # database and settings
-# dependencies: python-pysqlite2
+# dependencies: python-lxml
 
 # change this to access another file:
 defaultDbPath = 'newcomers.db'
+import sys
 
 # Database Interface Class:
 class dbi:
     import datetime
     import time
-    from pysqlite2 import dbapi2 as sqlite
+    import sqlite3
     def __init__(self, filepath, defaultsXML = 'default.xml'):
         import os
         self.dbf = filepath
@@ -22,7 +23,7 @@ class dbi:
         if not os.path.isfile(self.dbf):
             dbdefaults = True
         self.logid = 0
-        self.conn = self.sqlite.connect(self.dbf, detect_types=self.sqlite.PARSE_DECLTYPES)
+        self.conn = self.sqlite3.connect(self.dbf, detect_types=self.sqlite3.PARSE_DECLTYPES)
         self.cursor = self.conn.cursor()
         self.checkdb()
         if dbdefaults == True:
@@ -34,12 +35,12 @@ class dbi:
             self.cursor.execute('INSERT OR REPLACE INTO types VALUES (NULL, "%s")' % i['name'])
             i['id'] = self.cursor.lastrowid
             for j in i['patterns']:
-                print "Adding type: ", j
+                print(("Adding type: ", j))
                 self.cursor.execute(r'INSERT OR REPLACE INTO typepatterns VALUES (NULL, "%s", %d)' % (j, i['id']))
         # insert regex
         filt = []
         for i in tofill['cats'].keys():
-            print '\n', i, tofill['cats'][i]
+            print(('\n', i, tofill['cats'][i]))
             for j in tofill['cats'][i]['filter']:
                 # for cat filters:
                 for k in tofill['types']:
@@ -68,7 +69,7 @@ class dbi:
             # create filters
             for j in tofill['cats'][i]['filter']:
                 self.cursor.execute('INSERT OR REPLACE INTO filters VALUES (%d, %d, %d)' % (j['typeid'], j['rgxid'], tofill['cats'][i]['catid']))
-        #print 'filters:', filt
+        #print('filters:', filt)
         
         self.conn.commit()
     
@@ -98,7 +99,7 @@ class dbi:
     
     def __parseCat(self, xmlpath, rv):
         c = {'filter': []}
-        #print "Parsing Category:", xmlpath.items()[0][1]
+        #print("Parsing Category:", xmlpath.items()[0][1])
         children = []
         for i in xmlpath:
             if i.tag in ['moveto', 'atage', 'action', 'priority']:
@@ -114,13 +115,13 @@ class dbi:
                 children.append([i.items()[0][1], i])
         # import parent filters
         if len(children) > 0:
-            #print "Has children:"
+            #print("Has children:")
             for i in children:
-                #print '\t', i[0]
+                #print('\t', i[0])
                 self.__parseCat(i[1], rv)
                 for f in c['filter']:
                     rv[i[0]]['filter'].append(f)
-        #print "Parsed:", c
+        #print("Parsed:", c)
         rv[xmlpath.items()[0][1]] = c
     
     
@@ -163,7 +164,7 @@ class dbi:
             return None
         else:
             # Update:
-            print "rs: ", rs
+            print(("rs: ", rs))
             rv = {'season': rs[0], 'episode': rs[1], 'lastseenID': rs[2]}
             if rs[0] > cs:
                 cs = rs[0]
@@ -185,7 +186,7 @@ class dbi:
         # write lookup results to the database
         # Check if entry exists:
         fa = self.datetime.datetime.fromtimestamp(self.time.mktime(self.time.gmtime(fileage)))
-        d = self.cursor.execute('SELECT COUNT(id) FROM log WHERE filename="%s"' % (fname, fa))
+        d = self.cursor.execute('SELECT COUNT(id) FROM log WHERE filename=?', (fname,))
         rs = d.fetchone()
         if rs[0] > 0:
             return 1
@@ -327,7 +328,7 @@ class cli:
             if 'subc' in cmdlist[arglist[0]].keys():
                 # if arguments are not given
                 if len(arglist) < 2:
-                    print "Missing operand for: %s" % cmdlist[arglist[0]]['txt']
+                    print(("Missing operand for: %s" % cmdlist[arglist[0]]['txt']))
                     self.pshowavailable(cmdlist[arglist[0]]['subc'])
                     sys.exit()
                 # parse sub commands
@@ -337,7 +338,7 @@ class cli:
                 if 'param' in cmdlist[arglist[0]].keys():
                     # if parameter is missing
                     if len(arglist) < cmdlist[arglist[0]]['param'] + 1:
-                        print "Mmissing Parameter"
+                        print("Mmissing Parameter")
                         sys.exit()
                     # action with params
                     cmdlist[arglist[0]]['a'](arglist[1])
@@ -345,31 +346,31 @@ class cli:
                     # action
                     cmdlist[arglist[0]]['a']()
         else:
-            print 'Unknown command: %s' % arglist[0]
+            print(('Unknown command: %s' % arglist[0]))
             self.pshowavailable(cmdlist)
     
     # show available commands
     def pshowavailable(self, c):
-        print "Available commands:"
+        print("Available commands:")
         for i in c.keys():
-            print "\t%s:\t%s" % (i, c[i]['txt'])
+            print(("\t%s:\t%s" % (i, c[i]['txt'])))
     
     # list file types
     def listTypes(self):
-        print "Listing file types"
+        print("Listing file types")
     
     # list filename patterns
     def listFnpatterns(self):
-        print "Listing filename patterns"
+        print("Listing filename patterns")
     
     # scan
     def scanpath(self, spath):
-        print "Scan folder: %s" % spath
+        print(("Scan folder: %s" % spath))
         import lookup
         lp = lookup.lookPath(spath)
         lp.start()
         import time
-        print '\n'
+        print('\n')
         while lp.isAlive():
             sys.stdout.write('\r')
             sys.stdout.flush()
@@ -382,7 +383,7 @@ class cli:
         pc = matchfile.phrasechecker()
         for i in lp.items:
             # identify
-            print i
+            print(i)
         # record log: filename, lastModTime, tag, proposedRelocationTime
         
 if __name__ == "__main__":

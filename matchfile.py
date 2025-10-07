@@ -44,10 +44,10 @@ class phrasechecker:
     def checkname(self, phrase):
         # checks regex and returns probability for each given type
         rv = []
-        #print "Checking filename:", phrase
+        #print("Checking filename:", phrase)
         # loop filename types:
         for i in self.npatterns.keys():
-            #print '\t', self.npatterns[i]
+            #print('\t', self.npatterns[i])
             if self.re.search(self.npatterns[i], phrase):
                 rv.append(i)
         return rv
@@ -72,14 +72,14 @@ class phrasechecker:
         return rv
     
     def filecat(self, mtype, rgx):
-        #print "Looking category for [%s: %s]" % (mtype, rgx)
+        #print("Looking category for [%s: %s]" % (mtype, rgx))
         maxprior = 0
         rv = 0
         for i in self.cat:
-            #print i
+            #print(i)
             for j in rgx:
                 if [mtype, j] in i['filters']:
-                    #print "Match: %s" % i['name']
+                    #print("Match: %s" % i['name'])
                     if i['priority'] > maxprior:
                         rv = i['id']
         return rv
@@ -98,24 +98,24 @@ if __name__ == "__main__":
     for i in l:
         i['mtype'] = c.checktype(i['ftype'])
         if i['mtype'] == None:
-            q = raw_input('For file: "%s", Type "%s" not known. Add? (y/n): ' % (i['filename'], i['ftype']))
+            q = input('For file: "%s", Type "%s" not known. Add? (y/n): ' % (i['filename'], i['ftype']))
             if q == 'y':
-                n = raw_input('Enter Tag: ')
+                n = input('Enter Tag: ')
                 d.addftype(i['ftype'], n)
                 c.refreshPatterns()
         else:
             # known type
             i['mname'] = c.checkname(i['filename'])
-            # print i['filename'], i['mtype'], i['mname']
+            # print(i['filename'], i['mtype'], i['mname'])
             
             if len(i['mname']) > 1:
                 # known filename
                 i['category'] = c.getCat(i['mtype'], i['mname'])
-                print i
+                print(i)
                 p = c.parseShow(i['filename'])
                 if 'episodes' in p.keys():
                     # Update db
-                    print d.updateShow(i['category']['id'], p['season'], p['episodes'][-1], i['id'])
+                    print(d.updateShow(i['category']['id'], p['season'], p['episodes'][-1], i['id']))
             else:
-                print c.parseShow(i['filename'])
+                print(c.parseShow(i['filename']))
             
